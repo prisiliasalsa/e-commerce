@@ -15,38 +15,20 @@ interface ProductCardProps {
 
 export default function ProductCard({ product }: ProductCardProps) {
   return (
-    <Link
-      href={`/products/${product.id}`}
-      style={{ textDecoration: "none", color: "inherit" }}
-    >
-      <div
-        style={{
-          border: "1px solid #e5e5e5",
-          borderRadius: "12px",
-          padding: "12px",
-          cursor: "pointer",
-          transition: "box-shadow 0.2s",
-          boxShadow: "0 1px 3px rgba(0,0,0,0.06)",
-        }}
-      >
+    <Link href={`/products/${product.id}`}>
+      <div className="bg-white border border-[#0F509A] rounded-xl p-3 shadow-sm hover:shadow-md transition-shadow cursor-pointer">
         <img
           src={product.imageUrl}
           alt={product.name}
-          style={{
-            width: "100%",
-            height: "180px",
-            objectFit: "cover",
-            borderRadius: "8px",
-            marginBottom: "8px",
-          }}
+          className="w-full h-44 object-cover rounded-lg mb-2"
         />
-        <p style={{ fontWeight: 600, fontSize: "14px", marginBottom: "4px" }}>
+        <p className="font-semibold text-sm text-gray-800 mb-1 line-clamp-2">
           {product.name}
         </p>
-        <p style={{ fontWeight: 700, fontSize: "16px", color: "#e11d48", marginBottom: "4px" }}>
+        <p className="font-bold text-base text-red-600 mb-1">
           Rp {product.price.toLocaleString("id-ID")}
         </p>
-        <p style={{ fontSize: "13px", color: "#666" }}>⭐ {product.rating}</p>
+        <p className="text-xs text-gray-500">⭐ {product.rating}</p>
       </div>
     </Link>
   );

@@ -23,11 +23,19 @@ interface Product {
   };
 }
 
+interface Category {
+  id: string;
+  name: string;
+  slug: string;
+}
+
 export default function Home() {
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [searchTerm, setSearchTerm] = useState("");
+  const [categories, setCategories] = useState<Category[]>([]);
+  const [selectedCategory, setSelectedCategory] = useState("");
 
   useEffect(() => {
     async function fetchProducts() {
@@ -44,67 +52,88 @@ export default function Home() {
       }
     }
 
+    async function fetchCategories() {
+      try {
+        const response = await fetch("https://sistech-ecommerce-api.leficullen.xyz/api/categories");
+        const result = await response.json();
+        setCategories(result.data);
+      } catch (err) {
+        if (err instanceof Error) {
+          setError(err.message);
+        }
+      } finally {
+        setLoading(false);
+      }
+    }
+
     fetchProducts();
+    fetchCategories();
   }, []);
 
   const filteredProducts = products.filter((product) => {
-    return product.name.toLowerCase().includes(searchTerm.toLowerCase());
+    const matchSearch = product.name.toLowerCase().includes(searchTerm.toLowerCase());
+    const matchCategory = selectedCategory === "" || product.category.name === selectedCategory;
+    return matchSearch && matchCategory;
   });
 
   if (loading) {
     return (
-      <div style={{ padding: "40px", textAlign: "center", fontSize: "18px" }}>
-        Memuat produk...
+      <div className="min-h-screen flex items-center justify-center  bg-[#F4F9FF]">
+        <p className="text-lg text-gray-600">Memuat produk...</p>
       </div>
     );
   }
 
   if (error) {
     return (
-      <div style={{ padding: "40px", textAlign: "center", color: "red" }}>
-        Terjadi error: {error}
+      <div className="min-h-screen flex items-center justify-center  bg-[#F4F9FF]">
+        <p className="text-lg text-red-600">Terjadi error: {error}</p>
       </div>
     );
   }
 
   return (
-    <div style={{ maxWidth: "1200px", margin: "0 auto", padding: "24px", fontFamily: "sans-serif" }}>
-      <h1 style={{ fontSize: "28px", marginBottom: "16px" }}>🛒 Daftar Produk</h1>
+    <div className="min-h-screen  bg-[#F4F9FF]">
+      {/* Header */}
+      <header className="sticky top-0  bg-[#F4F9FF] border-b border-blue-100 px-6 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <h1 className="text-2xl font-bold text-[#60A5FA]">Welcome to BluMart!</h1>
 
-      <input
-        type="text"
-        placeholder="Cari produk..."
-        value={searchTerm}
-        onChange={(e) => setSearchTerm(e.target.value)}
-        style={{
-          padding: "10px 16px",
-          width: "100%",
-          maxWidth: "400px",
-          borderRadius: "8px",
-          border: "1px solid #ccc",
-          fontSize: "14px",
-          marginBottom: "24px",
-          display: "block",
-        }}
-      />
+        <div className="flex flex-col sm:flex-row gap-3">
+          <input
+            type="text"
+            placeholder="Cari produk disini..."
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+            className="px-4 py-2 rounded-lg border border-[#0F509A] text-sm text-[#60A5FA] focus:outline-none focus:ring-2 focus:ring-[#0F509A]"
+          />
 
-      {filteredProducts.length === 0 ? (
-        <p style={{ textAlign: "center", color: "#888", marginTop: "40px" }}>
-          Produk tidak ditemukan
-        </p>
-      ) : (
-        <div
-          style={{
-            display: "grid",
-            gridTemplateColumns: "repeat(auto-fill, minmax(220px, 1fr))",
-            gap: "20px",
-          }}
-        >
-          {filteredProducts.map((product) => (
-            <ProductCard key={product.id} product={product} />
-          ))}
+          <select
+            value={selectedCategory}
+            onChange={(e) => setSelectedCategory(e.target.value)}
+            className="px-4 py-2 rounded-lg border border-[#0F509A] text-sm text-[#60A5FA] focus:outline-none focus:ring-2 focus:ring-[#0F509A]"
+          >
+            <option value="">All Categories</option>
+            {categories.map((category) => (
+              <option key={category.id} value={category.name}>
+                {category.name}
+              </option>
+            ))}
+          </select>
         </div>
-      )}
+      </header>
+
+      {/* Product Grid */}
+      <main className="p-6">
+        {filteredProducts.length === 0 ? (
+          <p className="text-center text-gray-400 mt-12">Produk tidak ditemukan</p>
+        ) : (
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-5">
+            {filteredProducts.map((product) => (
+              <ProductCard key={product.id} product={product} />
+            ))}
+          </div>
+        )}
+      </main>
     </div>
   );
 }

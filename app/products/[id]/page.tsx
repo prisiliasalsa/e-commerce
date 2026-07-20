@@ -45,48 +45,62 @@ export default function ProductDetail() {
   }, [id]);
 
   if (loading) {
-    return <div style={{ padding: "40px", textAlign: "center" }}>Memuat detail produk...</div>;
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-[#F4F9FF]">
+        <p className="text-lg text-gray-600">Memuat detail produk...</p>
+      </div>
+    );
   }
 
   if (error) {
-    return <div style={{ padding: "40px", textAlign: "center", color: "red" }}>Terjadi error: {error}</div>;
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-[#F4F9FF]">
+        <p className="text-lg text-red-600">Terjadi error: {error}</p>
+      </div>
+    );
   }
 
   if (!product) {
-    return <div style={{ padding: "40px", textAlign: "center" }}>Produk tidak ditemukan</div>;
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-[#F4F9FF]">
+        <p className="text-lg text-gray-500">Produk tidak ditemukan</p>
+      </div>
+    );
   }
 
   return (
-    <div style={{ maxWidth: "900px", margin: "0 auto", padding: "24px", fontFamily: "sans-serif" }}>
-      <Link href="/" style={{ color: "#2563eb", textDecoration: "none" }}>
-        ← Kembali ke Daftar Produk
-      </Link>
+    <div className="min-h-screen bg-[#F4F9FF] px-6 py-8">
+      <div className="max-w-4xl mx-auto">
+        <Link
+          href="/"
+          className="text-[#60A5FA] hover:underline text-sm font-medium"
+        >
+          ← Kembali ke Daftar Produk
+        </Link>
 
-      <div
-        style={{
-          display: "flex",
-          gap: "32px",
-          marginTop: "24px",
-          flexWrap: "wrap",
-        }}
-      >
-        <img
-          src={product.imageUrl}
-          alt={product.name}
-          style={{ width: "320px", borderRadius: "12px", objectFit: "cover" }}
-        />
+        <div className="mt-6 bg-white border border-[#0F509A] rounded-2xl p-6 flex flex-col md:flex-row gap-8">
+          <img
+            src={product.imageUrl}
+            alt={product.name}
+            className="w-full md:w-80 h-80 object-cover rounded-xl"
+          />
 
-        <div style={{ flex: 1, minWidth: "250px" }}>
-          <h1 style={{ fontSize: "26px", marginBottom: "8px" }}>{product.name}</h1>
-          <p style={{ color: "#666", marginBottom: "12px" }}>
-            {product.category?.name} • {product.brand?.name}
-          </p>
-          <p style={{ fontSize: "28px", fontWeight: 700, color: "#e11d48", marginBottom: "12px" }}>
-            Rp {product.price.toLocaleString("id-ID")}
-          </p>
-          <p style={{ marginBottom: "4px" }}>⭐ Rating: {product.rating}</p>
-          <p style={{ marginBottom: "16px" }}>📦 Stok: {product.stock}</p>
-          <p style={{ lineHeight: 1.6, color: "#333" }}>{product.description}</p>
+          <div className="flex-1">
+            <h1 className="text-2xl font-bold text-gray-800 mb-2">
+              {product.name}
+            </h1>
+            <p className="text-gray-500 mb-4">
+              {product.category?.name} • {product.brand?.name}
+            </p>
+            <p className="text-3xl font-bold text-red-600 mb-4">
+              Rp {product.price.toLocaleString("id-ID")}
+            </p>
+            <p className="text-gray-700 mb-1">⭐ Rating: {product.rating}</p>
+            <p className="text-gray-700 mb-4">📦 Stok: {product.stock}</p>
+            <p className="text-gray-600 leading-relaxed">
+              {product.description}
+            </p>
+          </div>
         </div>
       </div>
     </div>
